@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Xcode: per-user state, build output and previews
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.xcresult
+.swiftpm/
