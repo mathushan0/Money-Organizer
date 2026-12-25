@@ -6,15 +6,29 @@ struct SummaryCard: View {
 
     private var isOverBudget: Bool { budget.monthlySavings < 0 }
 
+    private var fill: Color { isOverBudget ? Theme.coral : Theme.yellow }
+
+    private var shareLeft: Double {
+        guard budget.monthlyIncome > 0 else { return 0 }
+        return min(max(Money.double(budget.monthlySavings) / Money.double(budget.monthlyIncome), 0), 1)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(isOverBudget ? "Over budget each month" : "Left to save each month")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(isOverBudget ? Color.red : Color.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(isOverBudget ? "Over budget each month" : "Left to save each month")
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .kerning(0.6)
+                    .foregroundStyle(Theme.ink.opacity(0.78))
+                Spacer()
+                Image(systemName: isOverBudget ? "exclamationmark.triangle.fill" : "sparkles")
+                    .font(.system(size: 20, weight: .black))
+                    .foregroundStyle(Theme.ink)
+            }
 
             Text(Money.string(budget.monthlySavings))
-                .font(.system(size: 46, weight: .bold, design: .rounded))
-                .foregroundStyle(isOverBudget ? Color.red : Color.primary)
+                .font(.cartoon(46))
+                .foregroundStyle(Theme.ink)
                 .monospacedDigit()
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
@@ -22,28 +36,34 @@ struct SummaryCard: View {
 
             if let percentage = budget.savingsPercentage {
                 Text("\(Money.percent(percentage)) of your income")
-                    .font(.headline)
-                    .foregroundStyle(isOverBudget ? Color.red : Color.primary)
+                    .font(.roundedBody(16, weight: .heavy))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 12)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 2.5))
                     .accessibilityIdentifier("savingsPercent")
             } else {
                 Text("Enter your monthly income below to see what you can save.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.roundedBody(15, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            if budget.monthlyIncome > 0 {
+                ChunkyProgressBar(progress: shareLeft, fill: Theme.mint, track: Color.white.opacity(0.7))
+                    .padding(.top, 4)
+            }
+
             Text("\(Money.string(budget.monthlyIncome)) in · \(Money.string(budget.totalOutflows)) out")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.roundedBody(14, weight: .semibold))
+                .foregroundStyle(Theme.ink.opacity(0.8))
                 .padding(.top, 2)
                 .accessibilityIdentifier("incomeMinusOutflows")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .cartoonCard(fill: fill)
     }
 }
 
@@ -60,5 +80,5 @@ struct SummaryCard: View {
         SummaryCard(budget: Budget())
     }
     .padding()
-    .background(Color(.systemGroupedBackground))
+    .background(Theme.cream)
 }

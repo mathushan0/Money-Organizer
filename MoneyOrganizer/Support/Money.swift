@@ -11,7 +11,18 @@ enum Money {
         amount.formatted(.currency(code: currencyCode).precision(.fractionLength(0...2)))
     }
 
-    /// "45%" or "46.7%" - at most one decimal place.
+    /// Same as above for the doubles that come out of the calculators.
+    static func string(_ amount: Double) -> String {
+        string(Decimal(amount))
+    }
+
+    /// Always shows pence, e.g. "£2,713.10" — for calculated interest and repayments,
+    /// so a result ending in a zero doesn't read like "£2,713.1".
+    static func pence(_ amount: Double) -> String {
+        amount.formatted(.currency(code: currencyCode).precision(.fractionLength(2)))
+    }
+
+    /// "45%", "46.7%" - at most one decimal place.
     static func percent(_ value: Double) -> String {
         var rounded = (value * 10).rounded() / 10
         if rounded == 0 { rounded = 0 } // turn a negative zero into a plain zero
@@ -30,9 +41,20 @@ enum Money {
         return Decimal(string: cleaned, locale: Locale(identifier: "en_US_POSIX"))
     }
 
+    /// A double parsed from typed text, for rates and other non-money numbers.
+    static func parseDouble(_ text: String) -> Double? {
+        guard let value = parse(text) else { return nil }
+        return NSDecimalNumber(decimal: value).doubleValue
+    }
+
     /// Plain text for an editable field: "3000" or "1250.5"; empty when the amount is zero.
     static func inputText(_ amount: Decimal) -> String {
         guard amount != 0 else { return "" }
         return "\(amount)"
+    }
+
+    /// Double value of a Decimal amount.
+    static func double(_ amount: Decimal) -> Double {
+        NSDecimalNumber(decimal: amount).doubleValue
     }
 }

@@ -36,38 +36,65 @@ struct ExpenseFormView: View {
     private var canSave: Bool { !trimmedName.isEmpty && amount != nil }
 
     var body: some View {
-        Form {
-            Section("Expense") {
-                TextField("Name (e.g. Rent)", text: $name)
-                    .textInputAutocapitalization(.sentences)
-                    .focused($focusedField, equals: .name)
-                    .accessibilityIdentifier("expenseNameField")
-
-                HStack(spacing: 6) {
-                    Text(Money.symbol)
-                        .foregroundStyle(.secondary)
-                    TextField("0", text: $amountText)
-                        .keyboardType(.decimalPad)
-                        .focused($focusedField, equals: .amount)
-                        .accessibilityIdentifier("expenseAmountField")
-                    Text("per month")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    IconBadge(symbol: expense == nil ? "plus.circle.fill" : "pencil.circle.fill", fill: Theme.yellow, size: 48)
+                    Text(expense == nil ? "New monthly expense" : "Edit this expense")
+                        .font(.cartoon(22))
+                        .foregroundStyle(Theme.ink)
                 }
-            }
+                .padding(.top, 6)
 
-            if expense != nil {
-                Section {
-                    Button("Delete expense", role: .destructive) {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        CardLabel("Name")
+                        TextField("e.g. Rent", text: $name)
+                            .textInputAutocapitalization(.sentences)
+                            .font(.roundedBody(18, weight: .bold))
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 11)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.cream))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ink, lineWidth: 2.5))
+                            .focused($focusedField, equals: .name)
+                            .accessibilityIdentifier("expenseNameField")
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        CardLabel("Amount per month")
+                        MoneyField(
+                            symbol: Money.symbol,
+                            text: $amountText,
+                            suffix: "per month",
+                            identifier: "expenseAmountField",
+                            large: true
+                        )
+                        .focused($focusedField, equals: .amount)
+                    }
+                }
+                .padding(16)
+                .cartoonCard()
+
+                if expense != nil {
+                    Button(role: .destructive) {
                         onDelete?()
                         dismiss()
+                    } label: {
+                        Label("Delete expense", systemImage: "trash.fill")
                     }
+                    .buttonStyle(CartoonButtonStyle(fill: Theme.coral))
                     .accessibilityIdentifier("deleteExpenseButton")
                 }
             }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 28)
         }
+        .background(Theme.cream.ignoresSafeArea())
         .navigationTitle(expense == nil ? "Add expense" : "Edit expense")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.cream, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
@@ -78,6 +105,7 @@ struct ExpenseFormView: View {
                     onSave(trimmedName, amount)
                     dismiss()
                 }
+                .font(.roundedBody(17, weight: .heavy))
                 .disabled(!canSave)
                 .accessibilityIdentifier("saveExpenseButton")
             }
